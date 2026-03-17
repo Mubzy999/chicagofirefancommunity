@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHICAGO FIRE - VIP Verification</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Oswald:wght@500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0f1419 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            color: #fff;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 69, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .vip-card {
+            background: rgba(20, 20, 25, 0.8);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 69, 0, 0.3);
+            border-radius: 24px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.8),
+                0 0 0 1px rgba(255, 215, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05),
+                0 0 40px rgba(255, 69, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .vip-card.revealed {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        
+        .vip-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255, 69, 0, 0.03) 50%,
+                transparent 70%
+            );
+            animation: shimmer 6s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        .show-logo {
+            font-family: 'Oswald', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: #ff4500;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            text-shadow: 0 0 20px rgba(255, 69, 0, 0.5);
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.6s ease;
+        }
+        
+        .show-logo.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .show-subtitle {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            opacity: 0;
+            transition: opacity 0.6s ease 0.2s;
+        }
+        
+        .show-subtitle.show {
+            opacity: 1;
+        }
+        
+        .photo-frame {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 25px;
+            position: relative;
+            border-radius: 30%;
+            padding: 6px;
+            background: linear-gradient(135deg, #FFD700 0%, #ff4500 50%, #FFD700 100%);
+            background-size: 200% 200%;
+            animation: gradientRotate 3s ease infinite;
+            box-shadow: 
+                0 0 30px rgba(255, 69, 0, 0.4),
+                0 0 60px rgba(255, 215, 0, 0.2),
+                inset 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+        
+        @keyframes gradientRotate {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 30%;
+            border: 4px solid rgba(10, 10, 10, 0.9);
+            background: #0a0a0a;
+        }
+        
+        .verified-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #FFD700 0%, #ff8c00 100%);
+            color: #000;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.4);
+            transform: scale(0);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.3s;
+        }
+        
+        .verified-badge.show {
+            transform: scale(1);
+        }
+        
+        .verified-badge svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+        
+        .user-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFD700 0%, #fff 50%, #FFD700 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease 0.5s;
+        }
+        
+        .user-name.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .membership-level {
+            font-family: 'Oswald', sans-serif;
+            font-size: 18px;
+            color: #ff4500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            opacity: 0;
+            transition: opacity 0.6s ease 0.7s;
+            text-shadow: 0 0 10px rgba(255, 69, 0, 0.3);
+        }
+        
+        .membership-level.show {
+            opacity: 1;
+        }
+        
+        .fan-badge {
+            display: inline-block;
+            background: rgba(255, 69, 0, 0.15);
+            border: 1px solid rgba(255, 69, 0, 0.4);
+            color: #ff6b35;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-bottom: 25px;
+            font-weight: 500;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease 0.8s;
+        }
+        
+        .fan-badge.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .fan-badge span {
+            color: #FFD700;
+            font-weight: 600;
+        }
+        
+        .details-grid {
+            display: grid;
+            gap: 12px;
+            text-align: left;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease 0.9s;
+        }
+        
+        .details-grid.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .detail-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 215, 0, 0.1);
+            border-radius: 12px;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .detail-item:hover {
+            background: rgba(255, 69, 0, 0.08);
+            border-color: rgba(255, 69, 0, 0.3);
+            transform: translateX(5px);
+        }
+        
+        .detail-label {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+        
+        .detail-value {
+            font-size: 14px;
+            color: #fff;
+            font-weight: 500;
+            text-align: right;
+        }
+        
+        .detail-value.active {
+            color: #00ff88;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+        
+        .detail-value.id {
+            font-family: 'Courier New', monospace;
+            color: #FFD700;
+            letter-spacing: 1px;
+        }
+        
+        .vip-seal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 50px;
+            height: 50px;
+            opacity: 0;
+            transform: rotate(-180deg) scale(0);
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) 1.1s;
+        }
+        
+        .vip-seal.show {
+            opacity: 0.9;
+            transform: rotate(0deg) scale(1);
+        }
+        
+        .vip-seal svg {
+            width: 100%;
+            height: 100%;
+            fill: #ff4500;
+            filter: drop-shadow(0 0 10px rgba(255, 69, 0, 0.6));
+        }
+        
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        /* Decorative elements */
+        .corner-decoration {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(255, 69, 0, 0.3);
+            opacity: 0;
+            transition: opacity 0.6s ease 1.3s;
+        }
+        
+        .corner-decoration.show {
+            opacity: 1;
+        }
+        
+        .corner-decoration.top-left {
+            top: 15px;
+            left: 15px;
+            border-right: none;
+            border-bottom: none;
+            border-top-left-radius: 12px;
+        }
+        
+        .corner-decoration.top-right {
+            top: 15px;
+            right: 15px;
+            border-left: none;
+            border-bottom: none;
+            border-top-right-radius: 12px;
+        }
+        
+        .corner-decoration.bottom-left {
+            bottom: 15px;
+            left: 15px;
+            border-right: none;
+            border-top: none;
+            border-bottom-left-radius: 12px;
+        }
+        
+        .corner-decoration.bottom-right {
+            bottom: 15px;
+            right: 15px;
+            border-left: none;
+            border-top: none;
+            border-bottom-right-radius: 12px;
+        }
+        
+        .fire-icon {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.6s ease 1.5s;
+        }
+        
+        .fire-icon.show {
+            opacity: 0.3;
+        }
+        
+        .fire-icon svg {
+            width: 30px;
+            height: 30px;
+            fill: #ff4500;
+        }
+        
+        @media (max-width: 480px) {
+            .vip-card {
+                padding: 30px 20px;
+            }
+            .user-name {
+                font-size: 26px;
+            }
+            .photo-frame {
+                width: 150px;
+                height: 150px;
+            }
+            .show-logo {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+    
+    <div class="container">
+        <div class="vip-card" id="vipCard">
+            <div class="corner-decoration top-left"></div>
+            <div class="corner-decoration top-right"></div>
+            <div class="corner-decoration bottom-left"></div>
+            <div class="corner-decoration bottom-right"></div>
+            
+            <div class="vip-seal" id="vipSeal">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+                </svg>
+            </div>
+            
+            <div class="show-logo" id="showLogo">CHICAGO FIRE</div>
+            <div class="show-subtitle" id="showSubtitle">Official Fan Club</div>
+            
+            <div class="photo-frame">
+                <img src="1773299172188.jpg" alt="Helga Deutschmann" id="userPhoto">
+            </div>
+            
+            <div class="verified-badge" id="verifiedBadge">
+                <svg viewBox="0 0 24 24">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+                Verified VIP User
+            </div>
+            
+            <h1 class="user-name" id="userName">Helga Deutschmann</h1>
+            <div class="membership-level" id="membershipLevel">Private VIP Member</div>
+            
+            <div class="fan-badge" id="fanBadge">
+                🔥 Fan of <span>Taylor Kinney</span>
+            </div>
+            
+            <div class="details-grid" id="detailsGrid">
+                <div class="detail-item">
+                    <span class="detail-label">Member ID</span>
+                    <span class="detail-value id">CF-VIP-938472</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Status</span>
+                    <span class="detail-value active">● Active</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Date Issued</span>
+                    <span class="detail-value">11/03/2026</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Email</span>
+                    <span class="detail-value" style="font-size: 12px;">lunaanton22@gmail.com</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Country</span>
+                    <span class="detail-value">🇩🇪 Germany</span>
+                </div>
+            </div>
+            
+            <div class="fire-icon" id="fireIcon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Confetti Animation
+        class ConfettiParticle {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.reset();
+            }
+            
+            reset() {
+                this.x = Math.random() * this.canvas.width;
+                this.y = Math.random() * this.canvas.height - this.canvas.height;
+                this.size = Math.random() * 8 + 4;
+                this.speedY = Math.random() * 3 + 2;
+                this.speedX = Math.random() * 2 - 1;
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 4 - 2;
+                this.color = this.getRandomColor();
+                this.opacity = 1;
+            }
+            
+            getRandomColor() {
+                const colors = ['#FFD700', '#ff4500', '#ff6b35', '#ffa500', '#ffffff', '#ffeb3b', '#ff8c00'];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+            
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+                
+                if (this.y > this.canvas.height) {
+                    this.reset();
+                }
+            }
+            
+            draw() {
+                this.ctx.save();
+                this.ctx.translate(this.x, this.y);
+                this.ctx.rotate((this.rotation * Math.PI) / 180);
+                this.ctx.globalAlpha = this.opacity;
+                this.ctx.fillStyle = this.color;
+                this.ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                this.ctx.restore();
+            }
+        }
+        
+        // Initialize Confetti
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+        let isAnimating = false;
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        function initConfetti() {
+            resizeCanvas();
+            particles = [];
+            for (let i = 0; i < 150; i++) {
+                particles.push(new ConfettiParticle(canvas));
+            }
+        }
+        
+        function animateConfetti() {
+            if (!isAnimating) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            
+            animationId = requestAnimationFrame(animateConfetti);
+        }
+        
+        function startConfetti() {
+            if (isAnimating) return;
+            isAnimating = true;
+            initConfetti();
+            animateConfetti();
+            
+            setTimeout(() => {
+                isAnimating = false;
+                cancelAnimationFrame(animationId);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }, 4000);
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Reveal Animation Sequence
+        function revealCard() {
+            const card = document.getElementById('vipCard');
+            const showLogo = document.getElementById('showLogo');
+            const showSubtitle = document.getElementById('showSubtitle');
+            const badge = document.getElementById('verifiedBadge');
+            const name = document.getElementById('userName');
+            const level = document.getElementById('membershipLevel');
+            const fanBadge = document.getElementById('fanBadge');
+            const grid = document.getElementById('detailsGrid');
+            const seal = document.getElementById('vipSeal');
+            const corners = document.querySelectorAll('.corner-decoration');
+            const fireIcon = document.getElementById('fireIcon');
+            
+            startConfetti();
+            
+            setTimeout(() => {
+                card.classList.add('revealed');
+            }, 100);
+            
+            setTimeout(() => {
+                showLogo.classList.add('show');
+            }, 400);
+            
+            setTimeout(() => {
+                showSubtitle.classList.add('show');
+            }, 600);
+            
+            setTimeout(() => {
+                badge.classList.add('show');
+            }, 800);
+            
+            setTimeout(() => {
+                name.classList.add('show');
+            }, 1000);
+            
+            setTimeout(() => {
+                level.classList.add('show');
+            }, 1200);
+            
+            setTimeout(() => {
+                fanBadge.classList.add('show');
+            }, 1400);
+            
+            setTimeout(() => {
+                grid.classList.add('show');
+            }, 1600);
+            
+            setTimeout(() => {
+                seal.classList.add('show');
+            }, 1800);
+            
+            setTimeout(() => {
+                corners.forEach(corner => corner.classList.add('show'));
+            }, 2000);
+            
+            setTimeout(() => {
+                fireIcon.classList.add('show');
+            }, 2200);
+        }
+        
+        window.addEventListener('load', revealCard);
+        
+        document.getElementById('vipCard').addEventListener('click', () => {
+            document.querySelectorAll('.show, .revealed').forEach(el => {
+                el.classList.remove('show', 'revealed');
+            });
+            setTimeout(revealCard, 300);
+        });
+    </script>
+</body>
+</html>
+
